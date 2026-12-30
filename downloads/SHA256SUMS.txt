@@ -1,2 +1,2 @@
-2d0fbf0d768b073832074c8b855b11634d9eacc5b6147bda8302a516d1af01cf  android/BridgeLink-v1.0.5-android.apk
-98d993c73c791f85c47b5ce1ddc061d0c92368a6905ae88dedd055da043ddf7b  macos/BridgeLink-v1.0.5-macos-arm64.dmg
+e33c65e334f289aa22900ffb8972cf6b0e760167e2a8f9d8aa2c95783a6237da  android/BridgeLink-v1.0.7-android.apk
+1ed37ef2e3554386fc3734ec8b74e01d5906c8747aa35bfcbcf8a2ad54f06644  macos/BridgeLink-v1.0.7-macos-arm64.dmg

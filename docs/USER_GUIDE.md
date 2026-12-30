@@ -1,4 +1,4 @@
-# BridgeLink User Guide (v1.0.5)
+# BridgeLink User Guide (v1.0.7)
 
 BridgeLink is a local-first, mutual-TLS encrypted companion app that connects your **Mac (Apple Silicon)** and **Android phone** over your local Wi-Fi network without cloud servers or accounts.
 
@@ -6,7 +6,7 @@ BridgeLink is a local-first, mutual-TLS encrypted companion app that connects yo
 
 ## 1. Installing BridgeLink on Mac
 
-1. Download `BridgeLink-v1.0.5-macos-arm64.dmg` from `downloads/macos/`.
+1. Download `BridgeLink-v1.0.7-macos-arm64.dmg` from `downloads/macos/`.
 2. *(Recommended)* Verify its SHA-256 checksum against `downloads/SHA256SUMS.txt`:
    ```bash
    cd downloads && shasum -a 256 -c SHA256SUMS.txt
@@ -17,7 +17,7 @@ BridgeLink is a local-first, mutual-TLS encrypted companion app that connects yo
 
 ## 2. Installing BridgeLink on Android
 
-1. Download `BridgeLink-v1.0.5-android.apk` from `downloads/android/` onto your Android phone (Android 10+ / API 29+).
+1. Download `BridgeLink-v1.0.7-android.apk` from `downloads/android/` onto your Android phone (Android 10+ / API 29+).
 2. Open the APK and allow **Install unknown apps** for your browser or file manager if prompted.
 3. Launch **BridgeLink**.
 
@@ -81,7 +81,7 @@ You can disable the Accessibility Service anytime from Android Settings.
 ## 7. Updating BridgeLink
 
 - **Android:** Checks GitHub Releases periodically for newer stable, release-signed APK assets, verifies package ID and signing certificate, and hands off to Android's system installer for confirmation.
-- **macOS:** Checks GitHub Releases periodically for newer stable, architecture-compatible DMGs. While macOS builds remain ad-hoc signed without an Apple Developer ID, automatic in-app installation is disabled; use the **GitHub Releases** link in Settings → Updates to download manually and verify the SHA-256 checksum before dragging BridgeLink into Applications.
+- **macOS:** Checks GitHub Releases periodically for newer stable, architecture-compatible DMGs. While macOS builds remain ad-hoc signed without an Apple Developer ID, automatic in-app installation is disabled; click **Download from GitHub** in Settings → Updates to download manually, verify the SHA-256 checksum, quit BridgeLink (`⌘Q`), drag **BridgeLink.app** into **Applications** (**Replace**), and reopen BridgeLink. Your paired devices and Keychain identity stay intact.
 
 ## 8. Reconnecting Trusted Devices
 

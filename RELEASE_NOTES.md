@@ -1,54 +1,62 @@
 # BridgeLink — Release Notes
 
-## v1.0.5 (Build 12) — Android & macOS
+## v1.0.7 (Build 14) — Android & macOS
 
-BridgeLink **v1.0.5** is a cross-platform security and reliability release hardening both the Android and macOS updaters while keeping existing pairings, device identities, and local Wi-Fi connectivity compatible.
+BridgeLink **v1.0.7** improves the in-app update experience on both Android and macOS, restores consistent **System / Light / Dark** appearance handling on macOS, and keeps full protocol and pairing compatibility with v1.0.6, v1.0.5, and v1.0.4.
 
 ---
 
-### macOS Changes (`v1.0.5`, Build `12`)
-- **Strict HTTPS & Host Allowlisting:** Release metadata checks are restricted to `https://api.github.com/repos/saklaintanweer07/BridgeLink/releases`, and asset downloads are restricted to official GitHub HTTPS hosts (`github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com`) with no userinfo or non-443 ports.
-- **Manual Redirect Validation:** Added a dedicated `URLSessionTaskDelegate` that validates every redirect hop (maximum 5), rejecting HTTP downgrades and untrusted hosts.
-- **Exact Asset, Size & Architecture Validation:** Requires exact versioned DMG filenames (`BridgeLink-vX.Y.Z-macos-<arch>.dmg`), positive file size matching the downloaded byte count, and compatible architecture (`arm64` / `universal` on Apple Silicon; `lipo -archs` verification inside the mounted app).
-- **Consistent Prerelease Filtering:** Aligned stable-release filtering with Android using word-boundary matching so prereleases (`beta`, `alpha`, `rc`, `dev`, including numeric suffixes) are rejected while legitimate titles containing words like "device" or "development" remain accepted.
-- **Pagination & Validated Links:** Follows GitHub `Link: rel="next"` pagination (up to 5 pages) and validates all `html_url` release links against the official BridgeLink repository path.
-- **Integrity & Trust Model (Fail Closed for Ad-Hoc Builds):** Verifies `SHA256SUMS.txt` when attached to a release, mounts DMGs read-only with `hdiutil` verification enabled, validates bundle ID, version, architecture, and `codesign --verify --deep --strict`. For Developer ID–signed installations, pins the exact Team ID. For ad-hoc-signed installations (no Team ID), automatic in-app installation is intentionally disabled so the app never silently trusts an unrelated ad-hoc DMG.
-- **Concurrency & Version Fallback Fixes:** Added lock-protected updater state transitions and replaced the obsolete `1.0.2` / Build `9` fallback with `1.0.5` / Build `12`.
+### Android Changes (`v1.0.7`, `versionCode 14`)
+- **Seamless Update Continuation After Install Permission:** When returning from Android's `ACTION_MANAGE_UNKNOWN_APP_SOURCES` settings screen, BridgeLink re-checks `PackageManager.canRequestPackageInstalls()` via both the Activity Result callback and `onResume()`, then automatically launches the Android package installer for the verified pending APK.
+- **Persistent Pending Update State:** Pending update metadata survives Activity recreation and process death and is reconciled automatically on startup/resume.
+- **Clear Contextual Update Actions:** Distinct states and actions for `Update available` (**Update**), `Update downloaded` (**Install update**), `Permission required` (**Allow installation**), `Installation launched` / `Installing` (disabled status), `Installation cancelled` (**Retry installation**), and `Update failed` (**Retry installation** when a verified APK is present).
+- **Duplicate-Session Guards:** Guards prevent repeated `PackageInstaller` dialogs on rapid taps or repeated `onResume()` callbacks while preserving strict package ID, newer `versionCode`, and signing-certificate checks.
+- **`FileProvider` Update Path:** Added `files/updates/` to `file_paths.xml`.
 
-### Android Changes (`v1.0.5`, Build `12`)
-- **Hardened Automatic Update Selection:** Matches only official versioned release APK assets (`BridgeLink-vX.Y.Z-android.apk`) over HTTPS from the official GitHub Releases path, with non-empty file size checks and no fallback to debug builds.
-- **Stable Release Filtering Fix:** Word-boundary prerelease detection (`beta`, `alpha`, `rc`, `dev`, including numeric suffixes) prevents rejecting legitimate titles containing words like "device" or "development".
-- **Explicit Version Code Guard:** Added `isNewerVersionCode` alongside existing package ID and signing-certificate verification.
+### macOS Changes (`v1.0.7`, Build `14`)
+- **Update/Install Button Visibility & State-Management Fixes:** Added a single-source-of-truth action model (`MacUpdatePrimaryAction`) in `UpdateService` and `UpdatesSettingsCard`:
+  - Ad-hoc-signed builds now display a prominent **Download from GitHub** primary button in `.updateAvailable` (opening the validated GitHub Releases URL) instead of hiding the action button, without weakening the fail-closed automatic-install policy.
+  - `.checking`, `.downloading`, `.verifying`, and `.installing` disable **Check for Updates**; `.installing` displays a disabled **Installing…** indicator.
+  - `.readyToInstall` shows **Open DMG to Install** + **Show in Finder**; `.waitingForConfirmation` shows **Open DMG Again** + **Show in Finder**.
+  - `.updateFailed` exposes contextual recovery actions (**Open DMG to Install**, **Retry Download**, or **Download from GitHub**).
+  - Background update checks (`checkForUpdates(manual: false)`) no longer overwrite active pending update states, and `openVerifiedDmgForInstall()` ignores calls while `.installing`.
+- **System / Light / Dark Appearance Fix:** Ensures `preferredColorScheme` and `applyAppearance()` are consistently applied across the main workspace, menu bar popover, and settings using `bridgelink_appearance_mode`.
+- **Clearer Manual Update Guidance:** Added a 4-step **How to install safely** panel explaining how to quit BridgeLink (`⌘Q`), replace `BridgeLink.app` in `/Applications`, and reopen while preserving Keychain identity and paired devices.
+- **Security Preserved:** Ad-hoc signed builds continue to fail closed for automatic installation and require manual DMG download with SHA-256 verification.
 
 ---
 
 ### Verified Build Artifacts
 
 #### Android
-- **File:** `downloads/android/BridgeLink-v1.0.5-android.apk`
-- **Package / Version:** `com.devlink.android` — `1.0.5` (`versionCode 12`, `minSdk 29`, `targetSdk 35`, `compileSdk 36`)
-- **ABIs:** `arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64` (non-debuggable release build)
-- **Size:** `69,066,452` bytes (`69.1 MB`)
-- **Signing:** APK Signature Scheme v2 (`RSA 4096-bit`)
-- **Signer Certificate SHA-256:** `9D:79:C9:38:B4:6D:89:F1:E6:3D:C2:0C:E4:8D:B9:DE:47:0D:9D:BE:DE:63:E8:79:C9:2D:42:B8:BD:A6:70:73`
-- **APK SHA-256:** `2d0fbf0d768b073832074c8b855b11634d9eacc5b6147bda8302a516d1af01cf`
+- **File:** `downloads/android/BridgeLink-v1.0.7-android.apk`
+- **Package / Version:** `com.devlink.android` — `1.0.7` (`versionCode 14`, `minSdk 29`, `targetSdk 35`, `compileSdk 36`)
+- **ABIs:** `arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64` (release build)
+- **Size:** `69,115,636` bytes (`69.1 MB`)
+- **Signing:** APK Signature Scheme v2 (`RSA 4096-bit`, same certificate as v1.0.6 and v1.0.5)
+- **Signer Certificate SHA-256:** `9d79c938b46d89f1e63dc20ce48db9de470d9dbede63e879c92d42b8bda67073`
+- **APK SHA-256:** `e33c65e334f289aa22900ffb8972cf6b0e760167e2a8f9d8aa2c95783a6237da`
 
 #### macOS
-- **File:** `downloads/macos/BridgeLink-v1.0.5-macos-arm64.dmg`
-- **Bundle ID / Version:** `com.devlink.macos` — `1.0.5` (Build `12`, macOS `13.0+`)
+- **File:** `downloads/macos/BridgeLink-v1.0.7-macos-arm64.dmg`
+- **Bundle ID / Version:** `com.devlink.macos` — `1.0.7` (Build `14`, macOS `13.0+`)
 - **Architecture:** Apple Silicon (`arm64`)
-- **Size:** `2,615,294` bytes (`2.6 MB`)
+- **Size:** `2,618,886` bytes (`2.6 MB`)
 - **Signing:** Ad-hoc signed (`TeamIdentifier=not set`), **not Apple-notarized**
-- **DMG SHA-256:** `98d993c73c791f85c47b5ce1ddc061d0c92368a6905ae88dedd055da043ddf7b`
+- **DMG SHA-256:** `1ed37ef2e3554386fc3734ec8b74e01d5906c8747aa35bfcbcf8a2ad54f06644`
 
 All checksums are listed in [`downloads/SHA256SUMS.txt`](downloads/SHA256SUMS.txt).
 
 ---
 
+### Google Play Protect Sideloading Note
+BridgeLink retains `DevLinkAccessibilityService` (`BIND_ACCESSIBILITY_SERVICE`) solely for opt-in remote gesture control during screen sharing (`canRetrieveWindowContent="false"`, no event subscriptions). Because BridgeLink is distributed directly from GitHub rather than Google Play, Google Play Protect's Enhanced Fraud Protection may still warn or block sideloaded installs of any APK declaring `BIND_ACCESSIBILITY_SERVICE`. Do not disable Play Protect; verify SHA-256 checksums before installing. See [`docs/SECURITY.md`](docs/SECURITY.md) for details.
+
 ### Compatibility & Upgrade Notes
-- **Cross-Device Compatibility:** Compatible with existing paired v1.0.4 installations using the same TLS protocol and mDNS service (`_devlink._tcp`).
-- **Android Key Rotation Note:** Android builds signed with BridgeLink's permanent release certificate preserve app data, permissions, and pairings across future release updates. Upgrading from an earlier debug-signed build requires a clean uninstall/reinstall due to Android's signature mismatch rule (which clears app data on Android).
-- **macOS Signing & Gatekeeper:** Because no Apple Developer ID certificate is currently configured, the macOS v1.0.5 DMG is ad-hoc signed and not notarized. On first launch, right-click **BridgeLink.app** → **Open** → **Open** (or use **System Settings → Privacy & Security → Open Anyway**). Automatic in-app installation is disabled for ad-hoc builds.
-- **macOS Permissions:** After replacing an ad-hoc build, macOS may require re-toggling **Screen Recording** and **Accessibility** in **System Settings → Privacy & Security**.
-- **Verification Scope:** Automated unit tests, protocol conformance checks, signature checks, and DMG/APK integrity checks passed locally. No live upgrade install was performed on user devices.
-- **Other Platforms:** Windows and iOS are not currently available.
+- **Cross-Device Compatibility:** Fully compatible with v1.0.6, v1.0.5, and v1.0.4 peers (identical TLS protocol, port `53317`, mDNS `_devlink._tcp`, and heartbeat constants).
+- **Android Upgrade Path:** Signed with the same permanent RSA-4096 release key as v1.0.6 and v1.0.5 — in-place upgrades preserve all app data and pairings.
+- **macOS Signing & Gatekeeper:** Ad-hoc signed and not Apple-notarized. Automatic in-app installation remains disabled for ad-hoc builds; use the **Download from GitHub** button and verify the SHA-256 checksum before installing.
+- **Verification Scope:**
+  - Android: `UpdateFlowTest` (9/9), `UpdatePolicyTest` (6/6), `lintDebug`, `apksigner` v2 certificate verification, and `aapt2` metadata check passed.
+  - macOS: `MacUpdatePolicyTestRunner` (114/114), `SwiftProtocolTestRunner` (135/135), debug & release builds, `codesign --verify --deep --strict`, `lipo -archs` (`arm64`), `hdiutil verify` (`VALID`), and mounted-DMG inspection passed.
+  - A live macOS DMG drag-and-drop replacement/relaunch test into `/Applications/BridgeLink.app` was not performed during packaging.

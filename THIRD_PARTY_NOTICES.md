@@ -10,7 +10,7 @@ BridgeLink incorporates the following third-party libraries and SDKs. Each compo
   - Google ML Kit Barcode Scanning (`com.google.mlkit:barcode-scanning`) — used for QR code pairing, subject to Google ML Kit / Google Play Services Terms of Service.
 
 ## macOS App
-- Uses Apple macOS system frameworks only (SwiftUI, AppKit, CryptoKit, Network, Security, ScreenCaptureKit).
+- Uses Apple macOS system frameworks only (Foundation, AppKit, SwiftUI, Network, CryptoKit, Security, ApplicationServices, CoreGraphics, SystemConfiguration, Combine).
 
 ## Fonts & Icons
 - Uses native operating system fonts (no third-party font files bundled).
